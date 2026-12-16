@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شام كاش - حجز قرض شخصي</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
+  body {
+    background: linear-gradient(135deg, #0a1128 0%, #0d1b3d 60%, #142850 100%);
+    min-height: 100vh; color: #e8eaf6;
+  }
+  header { text-align: center; padding: 25px 15px 10px; }
+  .logo-wrap { display: flex; justify-content: center; margin-bottom: 12px; }
+  .logo {
+    width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
+    border: 3px solid #4da6ff; background: #3b3550;
+    box-shadow: 0 0 20px rgba(77,166,255,0.45);
+  }
+  header h1 { color: #4da6ff; font-size: 2.2rem; letter-spacing: 2px; }
+  header p { color: #b8c4e0; margin-top: 8px; }
+
+  .container {
+    max-width: 480px; margin: 25px auto;
+    background: rgba(20, 30, 60, 0.75);
+    border: 1px solid #2a3a6a; border-radius: 16px;
+    padding: 25px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  }
+  label { display: block; margin: 15px 0 6px; font-weight: 600; color: #4da6ff; }
+  input {
+    width: 100%; padding: 12px; border-radius: 10px;
+    border: 1px solid #5a4d78; background: #3b3550;
+    color: #fff; font-size: 1rem;
+  }
+  input::placeholder { color: #a99ec4; }
+  input:focus { outline: none; border-color: #4da6ff; box-shadow: 0 0 0 3px rgba(77,166,255,0.25); }
+
+  button {
+    width: 100%; margin-top: 20px; padding: 13px;
+    border: none; border-radius: 10px; background: #4da6ff;
+    color: #0a1128; font-weight: bold; font-size: 1.05rem;
+    cursor: pointer; transition: 0.25s;
+  }
+  button:hover { background: #6fb8ff; transform: translateY(-2px); }
+
+  .msg { margin-top: 15px; padding: 12px; border-radius: 10px; text-align: center; font-weight: 600; display: none; }
+  .msg.success { background: #1e7e34; display: block; }
+  .msg.error { background: #b02a37; display: block; }
+  .booking-number { margin-top: 15px; font-size: 1.3rem; color: #4da6ff; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <img src="logo.png" alt="شام كاش" class="logo" onerror="this.style.display='none'">
+  </div>
+  <h1>شام كاش</h1>
+  <p>احجز قرضك الشخصي — سوريا</p>
+</header>
+
+<div class="container">
+  <label>الاسم الكامل</label>
+  <input id="fullName" placeholder="محمد أحمد علي">
+  <label>رقم الهاتف</label>
+  <input id="phone" placeholder="0991234567">
+  <button onclick="submitBooking()">تأكيد الحجز</button>
+  <div class="msg" id="msg"></div>
+  <div class="booking-number" id="bookingNumber"></div>
+</div>
+
+<script>
+const KEY = "shamcash_bookings";
+const MAX = 1000;
+
+const getBookings = () => JSON.parse(localStorage.getItem(KEY) || "{}");
+const saveBookings = d => localStorage.setItem(KEY, JSON.stringify(d));
+
+function submitBooking() {
+  const name = document.getElementById("fullName").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const msg = document.getElementById("msg");
+
+  if (!name || !phone) {
+    msg.className = "msg error";
+    msg.textContent = "الرجاء إدخال الاسم الكامل ورقم الهاتف";
+    return;
+  }
+  if (!/^[0-9+\s-]{7,15}$/.test(phone)) {
+    msg.className = "msg error";
+    msg.textContent = "رقم الهاتف غير صحيح";
+    return;
+  }
+
+  const data = getBookings();
+  let num = null;
+  for (let i = 1; i <= MAX; i++) { if (!data[i]) { num = i; break; } }
+  if (!num) {
+    msg.className = "msg error";
+    msg.textContent = "عذراً، جميع الأرقام محجوزة (1000)";
+    return;
+  }
+
+  data[num] = { name, phone, date: new Date().toLocaleString("ar-SY") };
+  saveBookings(data);
+
+  msg.className = "msg success";
+  msg.textContent = "تم الحجز بنجاح ✅";
+  document.getElementById("bookingNumber").textContent = "رقم حجزك: " + num;
+  document.getElementById("fullName").value = "";
+  document.getElementById("phone").value = "";
+}
+</script>
+</body>
+</html>
